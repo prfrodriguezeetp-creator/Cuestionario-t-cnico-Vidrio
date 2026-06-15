@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario Técnico: Ciencia e Ingeniería del Vidrio</title>
+    <style>
+        /* RESET & GLOBAL */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+            background: linear-gradient(145deg, #f6f9fc 0%, #e9f1f7 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        /* CONTENEDOR PRINCIPAL */
+        .quiz-container {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 48px;
+            padding: 30px 35px 40px;
+            max-width: 820px;
+            width: 100%;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.5);
+            transition: all 0.2s;
+        }
+        /* HEADER */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 8px 15px;
+        }
+        .header h1 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #0b2b3b;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .header h1 small {
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: #2c5770;
+            background: rgba(44, 87, 112, 0.12);
+            padding: 4px 14px;
+            border-radius: 40px;
+        }
+        .progress-text {
+            font-weight: 500;
+            color: #1d4a64;
+            background: rgba(29, 74, 100, 0.08);
+            padding: 6px 16px;
+            border-radius: 60px;
+            font-size: 0.95rem;
+        }
+        /* BARRA DE PROGRESO */
+        .progress-bar-wrapper {
+            width: 100%;
+            height: 10px;
+            background: #dbe4ea;
+            border-radius: 20px;
+            margin: 5px 0 22px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #2085b3, #43b0d1);
+            border-radius: 20px;
+            transition: width 0.35s ease;
+        }
+        /* PREGUNTA */
+        .question-card {
+            background: white;
+            padding: 28px 30px 22px;
+            border-radius: 32px;
+            box-shadow: 0 6px 18px rgba(0, 30, 50, 0.08);
+            margin-bottom: 12px;
+        }
+        .question-number {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #1d6b8f;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            background: #e3f0f7;
+            display: inline-block;
+            padding: 3px 18px;
+            border-radius: 30px;
+            margin-bottom: 18px;
+        }
+        .question-text {
+            font-size: 1.35rem;
+            font-weight: 500;
+            line-height: 1.5;
+            color: #0b2b3b;
+            margin-bottom: 28px;
+        }
+        /* OPCIONES */
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 18px;
+            border-radius: 18px;
+            background: #f6fafe;
+            border: 1.5px solid transparent;
+            transition: all 0.15s ease;
+            cursor: pointer;
+            font-size: 1.05rem;
+            color: #1c3b4d;
+            font-weight: 450;
+        }
+        .option-item:hover:not(.disabled-opt) {
+            background: #eaf3fa;
+            border-color: #9dc6df;
+        }
+        .option-item input[type="radio"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #8fb3cc;
+            border-radius: 50%;
+            margin-right: 6px;
+            position: relative;
+            cursor: pointer;
+            transition: 0.1s;
+            flex-shrink: 0;
+        }
+        .option-item input[type="radio"]:checked {
+            border-color: #1e7da0;
+            background: #1e7da0;
+            box-shadow: inset 0 0 0 4px white, 0 0 0 1px #1e7da0;
+        }
+        .option-item.correct {
+            background: #dcf5e3;
+            border-color: #1a9b5a;
+        }
+        .option-item.correct input[type="radio"] {
+            border-color: #1a9b5a;
+            background: #1a9b5a;
+            box-shadow: inset 0 0 0 4px white;
+        }
+        .option-item.incorrect {
+            background: #fde8e8;
+            border-color: #c93a3a;
+        }
+        .option-item.incorrect input[type="radio"] {
+            border-color: #c93a3a;
+            background: #c93a3a;
+            box-shadow: inset 0 0 0 4px white;
+        }
+        .option-item.disabled-opt {
+            cursor: default;
+            opacity: 0.85;
+        }
+        .option-item.disabled-opt:hover {
+            background: #f6fafe;
+            border-color: transparent;
+        }
+        .option-label {
+            flex: 1;
+        }
+        /* JUSTIFICACIÓN (FEEDBACK) */
+        .feedback-box {
+            margin: 22px 0 10px;
+            padding: 16px 22px;
+            border-radius: 24px;
+            background: #f0f7fc;
+            border-left: 6px solid #1e7da0;
+            color: #154a63;
+            font-size: 1rem;
+            line-height: 1.5;
+            display: none;
+        }
+        .feedback-box.show {
+            display: block;
+            animation: fadeSlide 0.3s ease;
+        }
+        .feedback-box .fb-title {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 6px;
+            font-size: 1.05rem;
+        }
+        .feedback-box .fb-title span {
+            color: #1a8f4a;
+        }
+        .feedback-box .fb-title .incorrect-fb {
+            color: #c93a3a;
+        }
+        @keyframes fadeSlide {
+            0% { opacity: 0; transform: translateY(8px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        /* NAVEGACIÓN */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 18px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .nav-buttons button {
+            background: white;
+            border: none;
+            font-weight: 600;
+            padding: 12px 30px;
+            border-radius: 60px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02);
+            border: 1px solid #cfdfe9;
+            color: #1a4c68;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 120px;
+            justify-content: center;
+        }
+        .nav-buttons button:hover:not(:disabled) {
+            background: #e5f0f7;
+            border-color: #8bb5d0;
+            transform: scale(0.97);
+        }
+        .nav-buttons button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .nav-buttons .btn-primary {
+            background: #1c6e94;
+            border-color: #1c6e94;
+            color: white;
+        }
+        .nav-buttons .btn-primary:hover:not(:disabled) {
+            background: #145b7a;
+            border-color: #145b7a;
+            color: white;
+        }
+        .nav-buttons .btn-secondary {
+            background: #f2f7fb;
+        }
+        .btn-end {
+            background: #1f8b6b;
+            border-color: #1f8b6b;
+            color: white;
+        }
+        .btn-end:hover:not(:disabled) {
+            background: #157254;
+            border-color: #157254;
+            color: white;
+        }
+        /* PANTALLA DE RESULTADOS */
+        .result-screen {
+            text-align: center;
+            padding: 20px 10px;
+        }
+        .result-screen h2 {
+            font-size: 2.2rem;
+            color: #0b2b3b;
+            margin-bottom: 10px;
+        }
+        .result-screen .score-big {
+            font-size: 4rem;
+            font-weight: 700;
+            color: #1c6e94;
+            margin: 12px 0;
+        }
+        .result-screen .score-detail {
+            font-size: 1.3rem;
+            color: #1f4b62;
+            background: #e5f0f7;
+            padding: 10px 30px;
+            border-radius: 60px;
+            display: inline-block;
+            margin: 8px 0 20px;
+        }
+        .result-screen .btn-restart {
+            background: #1c6e94;
+            color: white;
+            border: none;
+            padding: 14px 44px;
+            border-radius: 60px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.15s;
+            margin-top: 10px;
+            box-shadow: 0 6px 14px rgba(28,110,148,0.25);
+        }
+        .result-screen .btn-restart:hover {
+            background: #145b7a;
+            transform: scale(0.96);
+        }
+        .result-screen .stats-grid {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 18px 0;
+            flex-wrap: wrap;
+        }
+        .result-screen .stat-item {
+            background: white;
+            padding: 12px 28px;
+            border-radius: 40px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        /* RESPONSIVE */
+        @media (max-width: 600px) {
+            .quiz-container { padding: 20px 15px; border-radius: 32px; }
+            .question-card { padding: 20px 15px; }
+            .question-text { font-size: 1.15rem; }
+            .option-item { font-size: 0.95rem; padding: 12px 14px; }
+            .nav-buttons button { min-width: 90px; padding: 10px 16px; font-size: 0.9rem; }
+            .header h1 { font-size: 1.1rem; }
+        }
+        /* ANTI-INSPECCIÓN: deshabilitar selección y arrastre */
+        body {
+            user-select: none;
+            -webkit-user-select: none;
+            -ms-user-select: none;
+        }
+        /* bloqueo adicional visual */
+        .blocker-note {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container" id="quizApp">
+    <!-- Header dinámico -->
+    <div class="header">
+        <h1>🧪 Vidrio <small>técnico</small></h1>
+        <div class="progress-text" id="progressText">0 / 20</div>
+    </div>
+    <div class="progress-bar-wrapper">
+        <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+
+    <!-- Contenedor de pregunta / resultado -->
+    <div id="dynamicContent">
+        <!-- Se renderiza con JS -->
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ------------------------------------------------------------
+        // DATOS DEL CUESTIONARIO (preguntas, opciones, justificaciones)
+        // ------------------------------------------------------------
+        const questionsData = [
+            {
+                question: "¿Cuál es la implicación termodinámica fundamental de que el vidrio sea clasificado como un \"sólido amorfo\" o \"líquido superenfriado\"?",
+                options: [
+                    "Carece de un punto de fusión definido debido a su desorden molecular.",
+                    "Presenta una estructura cristalina latente que emerge bajo alta presión.",
+                    "Requiere una temperatura constante para mantener su integridad física.",
+                    "Posee un patrón atómico repetitivo que facilita la conducción térmica.",
+                    "Genera una transición de fase súbita al alcanzar el equilibrio químico."
+                ],
+                correct: 0,
+                justification: "A diferencia de los materiales cristalinos, el vidrio carece de una disposición regular a largo alcance, lo que impide que tenga un punto de fusión específico, comportándose estructuralmente como un líquido con viscosidad infinita a temperatura ambiente."
+            },
+            {
+                question: "En la formulación del vidrio sodocálcico, ¿cuál es la función técnica crítica del Óxido de Sodio ($Na_2O$)?",
+                options: [
+                    "Reducir drásticamente la temperatura de fusión de la sílice pura.",
+                    "Incrementar la resistencia química ante la exposición de ácidos.",
+                    "Evitar que el material se disuelva al entrar en contacto con agua.",
+                    "Aportar el brillo y la dispersión de luz necesarios en óptica.",
+                    "Elevar la dureza mecánica en la escala de Mohs hasta el nivel 9."
+                ],
+                correct: 0,
+                justification: "El óxido de sodio actúa como un fundente que disminuye la energía necesaria para fundir la arena de sílice ($SiO_2$), haciendo el proceso industrial manejable."
+            },
+            {
+                question: "¿Por qué el vidrio se considera un material con \"fragilidad inherente\" desde una perspectiva de diseño de ingeniería?",
+                options: [
+                    "Se fractura sin presentar deformación plástica previa ante el estrés.",
+                    "Pierde su transparencia óptica cuando se somete a cargas de tracción.",
+                    "Reacciona químicamente con el oxígeno al sufrir una rotura mecánica.",
+                    "Disminuye su densidad estructural tras ser reciclado múltiples veces.",
+                    "Presenta una dureza insuficiente para resistir la abrasión superficial."
+                ],
+                correct: 0,
+                justification: "A diferencia de los metales, el vidrio no se dobla ni se deforma plásticamente antes de romperse; cuando se supera su límite de resistencia, falla catastróficamente."
+            },
+            {
+                question: "¿Cuál es el fenómeno físico que permite la transparencia óptica en el vidrio?",
+                options: [
+                    "Ausencia de una estructura cristalina que disperse los fotones incidentes.",
+                    "Alineación paralela de las moléculas de sílice con el espectro visible.",
+                    "Absorción total de la radiación infrarroja por parte de los aditivos.",
+                    "Reflexión interna total generada por la alta densidad del óxido de plomo.",
+                    "Difracción simétrica de la luz a través de su red atómica organizada."
+                ],
+                correct: 0,
+                justification: "La falta de un ordenamiento atómico repetitivo evita que la luz sea desviada o dispersada, permitiendo que hasta el 90% de la luz visible atraviese el material sin interrupción."
+            },
+            {
+                question: "En el proceso de fabricación, ¿qué beneficio termodinámico aporta la inclusión de \"Cullet\" (vidrio reciclado) en la mezcla?",
+                options: [
+                    "Disminuye la energía calórica requerida para iniciar la fusión líquida.",
+                    "Aumenta la viscosidad del material para facilitar el corte de precisión.",
+                    "Elimina la necesidad de utilizar agentes fundentes como la sosa cáustica.",
+                    "Incrementa la resistencia final al choque térmico en vidrios de borosilicato.",
+                    "Estabiliza la estructura molecular para evitar la formación de burbujas."
+                ],
+                correct: 0,
+                justification: "El cullet actúa como un catalizador térmico que reduce la temperatura de fusión necesaria en el horno (1500°C - 1600°C), lo que ahorra energía y mejora la sostenibilidad."
+            },
+            {
+                question: "¿Qué principio físico fundamenta la planitud excepcional lograda en el proceso de \"vidrio flotado\"?",
+                options: [
+                    "Equilibrio de fuerzas entre la gravedad y la tensión superficial del baño.",
+                    "Aplicación de presión neumática uniforme sobre la lámina en movimiento.",
+                    "Uso de rodillos mecánicos sincronizados para aplanar la masa viscosa.",
+                    "Enfriamiento criogénico rápido que congela la superficie del material.",
+                    "Magnetismo inducido por el estaño fundido sobre las moléculas de sílice."
+                ],
+                correct: 0,
+                justification: "En el proceso Pilkington, el vidrio líquido flota sobre estaño fundido y, bajo la influencia de la gravedad y la tensión superficial, se extiende de manera perfectamente uniforme."
+            },
+            {
+                question: "¿Cuál es el objetivo diagnóstico del proceso de \"Recocido\" en el túnel Lehr?",
+                options: [
+                    "Liberar gradualmente las tensiones internas para evitar fracturas críticas.",
+                    "Aumentar la dureza superficial del material por encima de 7 en Mohs.",
+                    "Facilitar la adhesión de capas poliméricas en vidrios de tipo laminado.",
+                    "Modificar el índice de refracción para aplicaciones de óptica avanzada.",
+                    "Reducir el contenido de óxido de calcio para mejorar la durabilidad."
+                ],
+                correct: 0,
+                justification: "Si el vidrio se enfría demasiado rápido al aire libre, las diferencias de temperatura crean tensiones internas que pueden causar fracturas espontáneas; el recocido libera estas tensiones de forma controlada."
+            },
+            {
+                question: "Ante una necesidad de diseño que requiere resistencia a variaciones térmicas extremas, ¿qué alteración química es la más adecuada?",
+                options: [
+                    "Incorporar una alta proporción de óxido de boro ($B_2O_3$) en la composición.",
+                    "Aumentar la concentración de óxido de sodio para bajar el punto de fusión.",
+                    "Añadir más del 24% de óxido de plomo para mejorar la dispersión térmica.",
+                    "Reducir el porcentaje de arena de sílice a menos del 50% del peso total.",
+                    "Aplicar una capa de polivinil butiral entre dos láminas de vidrio estándar."
+                ],
+                correct: 0,
+                justification: "El vidrio de borosilicato (Pyrex) utiliza óxido de boro para obtener una extraordinaria resistencia al choque térmico, ideal para laboratorios y cocina."
+            },
+            {
+                question: "¿Cómo se logra la propiedad de seguridad del \"vidrio templado\" ante un impacto mecánico?",
+                options: [
+                    "Creando tensiones de compresión mediante un tratamiento térmico rápido.",
+                    "Insertando una malla metálica microscópica dentro de la masa fundida.",
+                    "Laminando múltiples capas de vidrio con resinas plásticas intermedias.",
+                    "Incrementando el espesor de la lámina mediante la reducción de velocidad.",
+                    "Utilizando aditivos químicos que aumentan la elasticidad de los enlaces."
+                ],
+                correct: 0,
+                justification: "El enfriamiento rápido genera tensiones de compresión que hacen al vidrio 5 veces más fuerte y provocan que se rompa en fragmentos no afilados."
+            },
+            {
+                question: "¿Cuál es la ventaja técnica principal del \"vidrio laminado\" en infraestructuras de alta seguridad?",
+                options: [
+                    "Mantiene los fragmentos adheridos a una capa plástica tras la rotura.",
+                    "Posee una inercia química superior que resiste ataques con ácidos fuertes.",
+                    "Presenta una densidad atómica que bloquea la radiación gamma y rayos X.",
+                    "Ofrece la mayor dureza posible dentro de la escala de materiales inorgánicos.",
+                    "Permite la transmisión del 100% de la luz visible sin ninguna pérdida."
+                ],
+                correct: 0,
+                justification: "El uso de capas de polivinil butiral (PVB) asegura que, en caso de impacto, el vidrio no se desprenda, proporcionando además aislamiento acústico."
+            },
+            {
+                question: "¿Por qué el estaño es el material elegido para el baño de flotado en lugar de otros metales?",
+                options: [
+                    "Posee una densidad mayor que el vidrio y un bajo punto de fusión.",
+                    "Reacciona químicamente con la sílice para sellar los poros superficiales.",
+                    "Actúa como un aislante térmico que mantiene el calor dentro del horno.",
+                    "Permite que el vidrio se sumerja completamente para un pulido bifacial.",
+                    "Tiene una tensión superficial idéntica a la del vidrio a mil grados Celsius."
+                ],
+                correct: 0,
+                justification: "El estaño es ideal porque su alta densidad permite que el vidrio flote sobre él, y su punto de fusión bajo permite mantenerlo líquido mientras el vidrio se estabiliza."
+            },
+            {
+                question: "En la escala de Mohs, el vidrio posee una dureza de 5.5. ¿Qué implica esto para su mantenimiento industrial?",
+                options: [
+                    "Es resistente a los rayados por materiales comunes como el feldespato.",
+                    "Requiere un recubrimiento metálico para evitar la corrosión por el aire.",
+                    "Puede ser rayado fácilmente por cualquier utensilio de cocina de plástico.",
+                    "Necesita ser pulido mecánicamente de forma constante tras su fabricación.",
+                    "Posee una estructura tan blanda que se deforma bajo su propio peso."
+                ],
+                correct: 0,
+                justification: "Una dureza de 5.5 lo sitúa en un rango de alta durabilidad diaria, siendo resistente a rayados y abrasión mecánica común."
+            },
+            {
+                question: "¿Cuál es el factor determinante para controlar el grosor exacto de la lámina de vidrio en la línea de producción?",
+                options: [
+                    "Ajustar la velocidad a la que se extrae la lámina del baño de estaño.",
+                    "Modificar la presión atmosférica dentro del túnel de recocido o Lehr.",
+                    "Variar el porcentaje de óxido de calcio presente en la mezcla inicial.",
+                    "Cambiar la temperatura de los quemadores en la zona final del horno.",
+                    "Aumentar la cantidad de cullet utilizado durante la fase de dosificación."
+                ],
+                correct: 0,
+                justification: "El control del espesor es una variable de proceso que depende de la velocidad de estirado de la cinta de vidrio sobre el estaño."
+            },
+            {
+                question: "¿Qué función cumple el Óxido de Calcio (Cal) en la composición química del vidrio comercial?",
+                options: [
+                    "Aporta durabilidad química y evita la desintegración por humedad.",
+                    "Reduce la viscosidad para permitir un vertido más rápido en el molde.",
+                    "Proporciona el color característico verdoso de los envases industriales.",
+                    "Aumenta la capacidad de aislamiento eléctrico en componentes de microchips.",
+                    "Actúa como el principal agente responsable de la transparencia óptica."
+                ],
+                correct: 0,
+                justification: "El calcio (CaO) es esencial para la estabilidad; sin él, el vidrio sería susceptible a disolverse o deteriorarse con el tiempo al contacto con el agua."
+            },
+            {
+                question: "¿Cuál es la propiedad del vidrio que lo hace invaluable para la industria farmacéutica?",
+                options: [
+                    "Excepcional inercia química que evita la contaminación del contenido.",
+                    "Alta conductividad térmica que permite el calentamiento rápido del fármaco.",
+                    "Estructura porosa que facilita el intercambio gaseoso controlado con el medio.",
+                    "Capacidad de absorber toda la luz ultravioleta sin necesidad de aditivos.",
+                    "Flexibilidad mecánica que permite su sellado mediante presión en frío."
+                ],
+                correct: 0,
+                justification: "Su resistencia a ácidos y bases comunes garantiza que no reaccione con el contenido, siendo el material más seguro para medicamentos y alimentos."
+            },
+            {
+                question: "¿Qué diferencia estructural define el comportamiento de un material cristalino frente al vidrio?",
+                options: [
+                    "Presencia de una red atómica altamente ordenada y repetitiva a largo alcance.",
+                    "Inexistencia de enlaces químicos fuertes entre las moléculas de silicio.",
+                    "Capacidad de transmitir la luz sin generar ningún tipo de sombra óptica.",
+                    "Mayor resistencia a la fractura cuando se somete a cambios de temperatura.",
+                    "Necesidad de temperaturas menores para alcanzar el estado de fusión líquida."
+                ],
+                correct: 0,
+                justification: "Mientras los cristales tienen patrones predecibles a largo alcance, el vidrio carece de esta disposición regular, lo que dicta sus propiedades físicas únicas."
+            },
+            {
+                question: "El vidrio de cristal (vidrio de plomo) es preferido en óptica de precisión debido a su:",
+                options: [
+                    "Alta densidad, brillo y capacidad de dispersión de la luz excepcional.",
+                    "Resistencia superior a los choques térmicos en entornos de laboratorio.",
+                    "Facilidad para ser reciclado infinitamente sin perder pureza estructural.",
+                    "Bajo costo de producción comparado con el vidrio de borosilicato.",
+                    "Capacidad de romperse en fragmentos pequeños y seguros tras un impacto."
+                ],
+                correct: 0,
+                justification: "El alto contenido de óxido de plomo (>24%) otorga propiedades ópticas de alta gama, como una mayor dispersión y brillo."
+            },
+            {
+                question: "Desde un punto de vista de sostenibilidad, ¿qué característica distingue al vidrio de otros materiales sintéticos?",
+                options: [
+                    "Capacidad de ser reciclado infinitas veces sin perder calidad estructural.",
+                    "Biodegradabilidad rápida cuando se deposita en entornos marinos abiertos.",
+                    "Reducción espontánea de su temperatura de fusión con el paso de las décadas.",
+                    "Reabsorción de dióxido de carbono atmosférico durante su vida útil.",
+                    "Transformación en arena de sílice pura tras ser expuesto a la luz solar."
+                ],
+                correct: 0,
+                justification: "El vidrio es un material de ciclo cerrado que no sufre degradación visual o estructural tras múltiples procesos de reciclaje."
+            },
+            {
+                question: "¿Cuál es el riesgo crítico de omitir el uso de un \"Túnel de Recocido\" en una planta industrial?",
+                options: [
+                    "Fractura espontánea de las láminas debido a tensiones térmicas internas.",
+                    "Pérdida total de la transparencia por la cristalización lenta del material.",
+                    "Reducción del grosor de la lámina por debajo de los estándares comerciales.",
+                    "Contaminación del vidrio por la absorción de gases del estaño fundido.",
+                    "Aumento descontrolado del punto de fusión en futuros ciclos de reciclaje."
+                ],
+                correct: 0,
+                justification: "El recocido es el paso crítico de seguridad que previene la fractura espontánea y mejora la resistencia mecánica del producto final."
+            },
+            {
+                question: "¿Qué combinación de factores define el \"Ecosistema del Vidrio\" según la síntesis del material?",
+                options: [
+                    "Manipulación atómica, diseño molecular e innovación en manufactura.",
+                    "Extracción mineral, comercialización global y logística de distribución.",
+                    "Resistencia al calor, aislamiento eléctrico y pureza de los aditivos.",
+                    "Densidad de los materiales, velocidad de enfriamiento y marketing industrial.",
+                    "Historia milenaria, simplicidad de la receta y valor de mercado global."
+                ],
+                correct: 0,
+                justification: "El vidrio se define como una obra maestra que integra la química (diseño molecular), la física (ingeniería de propiedades) y la industria (manufactura)."
+            }
+        ];
+
+        // ------------------------------------------------------------
+        // ESTADO DE LA APLICACIÓN
+        // ------------------------------------------------------------
+        let state = {
+            questions: [],          // copia barajada
+            currentIndex: 0,
+            answers: [],            // índice de la opción seleccionada por pregunta (o null)
+            correctCount: 0,
+            isFinished: false,
+            isAnswered: false,      // si la pregunta actual ya fue respondida (para bloqueo)
+            totalQuestions: 20
+        };
+
+        // Referencias DOM
+        const container = document.getElementById('dynamicContent');
+        const progressText = document.getElementById('progressText');
+        const progressFill = document.getElementById('progressFill');
+
+        // ------------------------------------------------------------
+        // FUNCIONES DE ALEATORIEDAD (Fisher-Yates)
+        // ------------------------------------------------------------
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Barajar preguntas y opciones (copia profunda)
+        function shuffleQuestions(data) {
+            // Copia profunda manual
+            const shuffled = data.map(q => ({
+                question: q.question,
+                options: [...q.options],
+                correct: q.correct,
+                justification: q.justification
+            }));
+            // Barajar preguntas
+            shuffleArray(shuffled);
+            // Barajar opciones dentro de cada pregunta (y ajustar índice correcto)
+            shuffled.forEach(q => {
+                const correctAnswerText = q.options[q.correct];
+                const newOptions = [...q.options];
+                shuffleArray(newOptions);
+                const newCorrectIndex = newOptions.indexOf(correctAnswerText);
+                q.options = newOptions;
+                q.correct = newCorrectIndex;
+            });
+            return shuffled;
+        }
+
+        // ------------------------------------------------------------
+        // RENDERIZADO
+        // ------------------------------------------------------------
+        function render() {
+            if (state.isFinished) {
+                renderResults();
+                return;
+            }
+
+            const q = state.questions[state.currentIndex];
+            const total = state.totalQuestions;
+            const current = state.currentIndex + 1;
+            const progress = (current / total) * 100;
+            progressFill.style.width = progress + '%';
+            progressText.textContent = `${current} / ${total}`;
+
+            const selectedIdx = state.answers[state.currentIndex];
+            const isAnswered = selectedIdx !== null && selectedIdx !== undefined;
+
+            let html = `
+                <div class="question-card">
+                    <div class="question-number">Pregunta ${current} de ${total}</div>
+                    <div class="question-text">${q.question}</div>
+                    <div class="options-grid" id="optionsGrid">
+            `;
+
+            q.options.forEach((opt, idx) => {
+                let classes = 'option-item';
+                let disabled = '';
+                let checked = '';
+
+                if (isAnswered) {
+                    classes += ' disabled-opt';
+                    disabled = 'disabled';
+                    if (idx === selectedIdx) {
+                        if (idx === q.correct) {
+                            classes += ' correct';
+                        } else {
+                            classes += ' incorrect';
+                        }
+                    } else if (idx === q.correct) {
+                        classes += ' correct';  // mostrar la correcta siempre
+                    }
+                } else {
+                    // sin respuesta aún
+                }
+                if (selectedIdx === idx) {
+                    checked = 'checked';
+                }
+
+                html += `
+                    <label class="${classes}" data-opt-index="${idx}">
+                        <input type="radio" name="qoption" value="${idx}" ${checked} ${disabled}>
+                        <span class="option-label">${opt}</span>
+                    </label>
+                `;
+            });
+
+            html += `</div>`;
+
+            // Feedback (justificación)
+            let feedbackHtml = '';
+            if (isAnswered) {
+                const isCorrect = (selectedIdx === q.correct);
+                const icon = isCorrect ? '✅' : '❌';
+                const label = isCorrect ? 'Correcto' : 'Incorrecto';
+                const cls = isCorrect ? '' : 'incorrect-fb';
+                feedbackHtml = `
+                    <div class="feedback-box show">
+                        <span class="fb-title"><span class="${cls}">${icon} ${label}</span></span>
+                        ${q.justification}
+                    </div>
+                `;
+            }
+            html += feedbackHtml;
+            html += `</div>`;
+
+            // Navegación
+            const isFirst = state.currentIndex === 0;
+            const isLast = state.currentIndex === total - 1;
+            const canGoNext = isAnswered; // solo si respondió
+            html += `
+                <div class="nav-buttons">
+                    <button class="btn-secondary" id="prevBtn" ${isFirst ? 'disabled' : ''}>◀ Anterior</button>
+                    <div style="display: flex; gap: 10px;">
+                        ${!isLast ? `<button class="btn-primary" id="nextBtn" ${!canGoNext ? 'disabled' : ''}>Siguiente ▶</button>` : ''}
+                        ${isLast ? `<button class="btn-end" id="finishBtn" ${!canGoNext ? 'disabled' : ''}>📊 Ver resultados</button>` : ''}
+                    </div>
+                </div>
+            `;
+
+            container.innerHTML = html;
+
+            // Event listeners (delegación para opciones y botones)
+            attachEvents();
+        }
+
+        function attachEvents() {
+            // Opciones: clic en label para seleccionar (si no respondida)
+            const optionLabels = document.querySelectorAll('.option-item:not(.disabled-opt)');
+            optionLabels.forEach(label => {
+                label.addEventListener('click', function(e) {
+                    if (state.isFinished) return;
+                    // si ya se respondió, no hacer nada
+                    const idx = parseInt(this.dataset.optIndex);
+                    const qIndex = state.currentIndex;
+                    if (state.answers[qIndex] !== null && state.answers[qIndex] !== undefined) {
+                        return; // ya respondida
+                    }
+                    // marcar respuesta
+                    const radio = this.querySelector('input[type="radio"]');
+                    radio.checked = true;
+                    // guardar respuesta
+                    state.answers[qIndex] = idx;
+                    // actualizar contador de correctas (recalcular todo o solo incrementar)
+                    recalcCorrectCount();
+                    render(); // re-renderizar para mostrar feedback
+                });
+            });
+
+            // Botón anterior
+            const prevBtn = document.getElementById('prevBtn');
+            if (prevBtn) {
+                prevBtn.addEventListener('click', function() {
+                    if (state.currentIndex > 0 && !state.isFinished) {
+                        state.currentIndex--;
+                        render();
+                    }
+                });
+            }
+
+            // Botón siguiente
+            const nextBtn = document.getElementById('nextBtn');
+            if (nextBtn) {
+                nextBtn.addEventListener('click', function() {
+                    if (state.currentIndex < state.totalQuestions - 1 && !state.isFinished) {
+                        // Verificar si la actual está respondida
+                        if (state.answers[state.currentIndex] !== null && state.answers[state.currentIndex] !== undefined) {
+                            state.currentIndex++;
+                            render();
+                        }
+                    }
+                });
+            }
+
+            // Botón finalizar
+            const finishBtn = document.getElementById('finishBtn');
+            if (finishBtn) {
+                finishBtn.addEventListener('click', function() {
+                    if (!state.isFinished) {
+                        // Asegurar que la última esté respondida
+                        if (state.answers[state.currentIndex] !== null && state.answers[state.currentIndex] !== undefined) {
+                            state.isFinished = true;
+                            recalcCorrectCount();
+                            render();
+                        }
+                    }
+                });
+            }
+        }
+
+        // Recalcular aciertos totales
+        function recalcCorrectCount() {
+            let count = 0;
+            state.questions.forEach((q, idx) => {
+                const ans = state.answers[idx];
+                if (ans !== null && ans !== undefined && ans === q.correct) {
+                    count++;
+                }
+            });
+            state.correctCount = count;
+        }
+
+        // ------------------------------------------------------------
+        // PANTALLA DE RESULTADOS
+        // ------------------------------------------------------------
+        function renderResults() {
+            progressFill.style.width = '100%';
+            progressText.textContent = `${state.totalQuestions} / ${state.totalQuestions}`;
+
+            const total = state.totalQuestions;
+            const correct = state.correctCount;
+            const percentage = Math.round((correct / total) * 100);
+
+            let html = `
+                <div class="result-screen">
+                    <h2>📊 Resultado final</h2>
+                    <div class="score-big">${correct} / ${total}</div>
+                    <div class="score-detail">🎯 ${percentage}% de aciertos</div>
+                    <div class="stats-grid">
+                        <div class="stat-item">✅ Correctas: ${correct}</div>
+                        <div class="stat-item">❌ Incorrectas: ${total - correct}</div>
+                    </div>
+                    <button class="btn-restart" id="restartBtn">🔄 Reintentar cuestionario</button>
+                </div>
+            `;
+            container.innerHTML = html;
+
+            // Evento reinicio
+            document.getElementById('restartBtn').addEventListener('click', function() {
+                resetQuiz();
+            });
+        }
+
+        // ------------------------------------------------------------
+        // REINICIO
+        // ------------------------------------------------------------
+        function resetQuiz() {
+            // Barajar de nuevo
+            const shuffled = shuffleQuestions(questionsData);
+            state.questions = shuffled;
+            state.currentIndex = 0;
+            state.answers = new Array(shuffled.length).fill(null);
+            state.correctCount = 0;
+            state.isFinished = false;
+            state.isAnswered = false;
+            render();
+        }
+
+        // ------------------------------------------------------------
+        // BLOQUEO DE HERRAMIENTAS DE INSPECCIÓN (F12, clic derecho, etc)
+        // ------------------------------------------------------------
+        function blockInspection() {
+            // Bloquear tecla F12
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i')) || 
+                    (e.ctrlKey && e.shiftKey && (e.key === 'J' || e.key === 'j')) ||
+                    (e.ctrlKey && (e.key === 'U' || e.key === 'u'))) {
+                    e.preventDefault();
+                    return false;
+                }
+            });
+
+            // Bloquear clic derecho
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                return false;
+            });
+
+            // Bloquear combinaciones de teclas comunes de desarrollador (Ctrl+Shift+C, etc.)
+            document.addEventListener('keyup', function(e) {
+                if (e.ctrlKey && e.shiftKey && (e.key === 'C' || e.key === 'c')) {
+                    e.preventDefault();
+                }
+            });
+
+            // Prevenir arrastre de elementos
+            document.addEventListener('dragstart', function(e) {
+                e.preventDefault();
+            });
+
+            // Deshabilitar selección de texto (ya con CSS user-select)
+            // También bloquear Ctrl+A? No, para no afectar usabilidad, pero se puede.
+            // Adicional: console.log desactivado? No es necesario, pero se puede.
+        }
+
+        // ------------------------------------------------------------
+        // INICIALIZACIÓN
+        // ------------------------------------------------------------
+        function init() {
+            // Barajar preguntas y opciones
+            const shuffled = shuffleQuestions(questionsData);
+            state.questions = shuffled;
+            state.answers = new Array(shuffled.length).fill(null);
+            state.totalQuestions = shuffled.length;
+            state.currentIndex = 0;
+            state.correctCount = 0;
+            state.isFinished = false;
+            render();
+            blockInspection();
+        }
+
+        init();
+    })();
+</script>
+
+</body>
+</html>
